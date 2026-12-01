@@ -36,7 +36,7 @@ for (const template of templates) test(`render and parse ${template}`, async () 
   if (hasDocumentation(template)) assert.match(plan.files['docs/make.jl'], /\\\$x/);
   else assert.equal(Object.keys(plan.files).some(path => path.startsWith('docs/')), false);
   if (template === 'agentic') {
-    for (const path of ['AGENTS.md', 'CITATION.cff', 'test/runic.jl', 'test/doctest.jl', 'test/aqua.jl', 'test/jet.jl', 'test/explicit_imports.jl', '.github/ISSUE_TEMPLATE/bug_report.yml', '.github/workflows/Aqua.yml', '.github/workflows/JET.yml', '.github/workflows/TagBot.yml']) assert.ok(plan.files[path], path);
+    for (const path of ['AGENTS.md', 'CITATION.cff', 'test/src/Example.jl', 'test/quality/runic.jl', 'test/quality/doctest.jl', 'test/quality/aqua.jl', 'test/quality/jet.jl', 'test/quality/explicit_imports.jl', '.github/ISSUE_TEMPLATE/bug_report.yml', '.github/workflows/Aqua.yml', '.github/workflows/JET.yml', '.github/workflows/TagBot.yml']) assert.ok(plan.files[path], path);
     // Human-facing extras stay out: no changelog, no formatting-suggestion workflow, no coverage service, no docs site.
     for (const path of ['CHANGELOG.md', 'CONTRIBUTING.md', '.github/workflows/Format.yml', 'docs/make.jl']) assert.equal(plan.files[path], undefined, path);
     assert.doesNotMatch(plan.files['.github/workflows/CI.yml'], /codecov/);
