@@ -22,4 +22,4 @@ jobs:
       - name: Instantiate test environment
         run: julia --project=test --startup-file=no -e 'using Pkg; Pkg.instantiate()'
       - name: Run JET
-        run: julia --project=test --startup-file=no --color=yes test/jet.jl
+        run: julia --project=test --startup-file=no --color=yes test/quality/jet.jl

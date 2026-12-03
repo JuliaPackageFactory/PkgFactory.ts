@@ -36,7 +36,7 @@ for (const template of templates) test(`render and parse ${template}`, async () 
   if (hasDocumentation(template)) assert.match(plan.files['docs/make.jl'], /\\\$x/);
   else assert.equal(Object.keys(plan.files).some(path => path.startsWith('docs/')), false);
   if (template === 'agentic' || template === 'all-in-one') {
-    for (const path of ['AGENTS.md', 'CITATION.cff', 'test/runic.jl', 'test/doctest.jl', 'test/aqua.jl', 'test/jet.jl', 'test/explicit_imports.jl', '.github/ISSUE_TEMPLATE/bug_report.yml', '.github/workflows/Aqua.yml', '.github/workflows/JET.yml', '.github/workflows/TagBot.yml']) assert.ok(plan.files[path], path);
+    for (const path of ['AGENTS.md', 'CITATION.cff', 'test/src/Example.jl', 'test/quality/runic.jl', 'test/quality/doctest.jl', 'test/quality/aqua.jl', 'test/quality/jet.jl', 'test/quality/explicit_imports.jl', '.github/ISSUE_TEMPLATE/bug_report.yml', '.github/workflows/Aqua.yml', '.github/workflows/JET.yml', '.github/workflows/TagBot.yml']) assert.ok(plan.files[path], path);
     assert.match(plan.files['AGENTS.md'], /-m Runic --inplace src test/);
     assert.match(plan.files['test/Project.toml'], /^Runic = "1"$/m);
   }
@@ -55,7 +55,7 @@ test('all-in-one shares the agentic AGENTS.md and the test suite it describes', 
   const reference = {id: 'plan', uuid: 'f5dc8578-e5a2-4e82-bf9a-9022e5ef4973', date: '2026-09-28T00:00:00.000Z'};
   const [agentic, allInOne] = await Promise.all((['agentic', 'all-in-one'] as const).map(template =>
     planPackage({owner: 'JuliaPackageFactory', name: 'Example', authors: ['Tester'], template}, reference)));
-  for (const path of ['AGENTS.md', 'test/Project.toml', 'test/runtests.jl', 'test/runic.jl', 'test/doctest.jl', 'test/aqua.jl', 'test/jet.jl', 'test/explicit_imports.jl'])
+  for (const path of ['AGENTS.md', 'test/Project.toml', 'test/runtests.jl', 'test/src/Example.jl', 'test/quality/runic.jl', 'test/quality/doctest.jl', 'test/quality/aqua.jl', 'test/quality/jet.jl', 'test/quality/explicit_imports.jl', '.github/workflows/Aqua.yml', '.github/workflows/JET.yml'])
     assert.equal(allInOne.files[path], agentic.files[path], path);
 });
 test('input does not allow path or Julia code injection', async () => {

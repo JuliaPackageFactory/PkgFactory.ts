@@ -13,7 +13,7 @@ julia --project=test --startup-file=no -m Runic --inplace src test
 julia --project=test --startup-file=no -m Runic --check --diff src test
 
 # Run one test file.
-julia --project=test --startup-file=no test/<feature>.jl
+julia --project=test --startup-file=no test/src/<feature>.jl
 
 # Run the full suite (tests, doctests, Aqua, ExplicitImports, Runic, JET).
 julia --project=. --startup-file=no -e 'using Pkg; Pkg.test()'
@@ -44,7 +44,7 @@ The full suite takes a few minutes; do not interrupt it. Redirect its output to 
 - Use explicit imports: `using Foo: bar` or `import Foo`.
 - Export only the main entry points; mark other user-facing names `public`.
 - Put larger features in `src/<feature>.jl`, included from `src/{{{PKG}}}.jl`.
-- Put tests in `test/<feature>.jl`, included from `test/runtests.jl`, each starting with `using {{{PKG}}}` and `using Test`.
+- Put the tests for `src/<feature>.jl` in `test/src/<feature>.jl`, each starting with `using {{{PKG}}}` and `using Test`.
 - Justify each numerical tolerance with a comment based on the measured error.
 - Work on a descriptive branch and make small commits with imperative messages.
 
