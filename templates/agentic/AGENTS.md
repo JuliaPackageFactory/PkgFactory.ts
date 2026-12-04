@@ -18,6 +18,12 @@ julia --project=test --startup-file=no test/src/<feature>.jl
 # Run the full suite (tests, doctests, Aqua, ExplicitImports, Runic, JET).
 julia --project=. --startup-file=no -e 'using Pkg; Pkg.test()'
 
+# Install the jetls app (once, and again after upgrading Julia) into ~/.julia/bin, which must be on PATH.
+julia --startup-file=no -e 'using Pkg; Pkg.Apps.add(; url="https://github.com/aviatesk/JETLS.jl", rev="release")'
+
+# Check the package with JETLS, as CI does.
+jetls check
+
 # List source lines the tests never run.
 rm -f src/*.cov
 julia --project=. --startup-file=no -e 'using Pkg; Pkg.test(coverage=true)'
@@ -52,7 +58,7 @@ The full suite takes a few minutes; do not interrupt it. Redirect its output to 
 
 Report a task as done only when all of these hold; otherwise report what failed.
 
-1. The full suite passes.
+1. The full suite and `jetls check` pass.
 2. Every new feature or bug fix has a test that fails without it.
 3. New code has no untested lines, or you explain why.
 4. Every public name has a docstring with a `jldoctest` example.
