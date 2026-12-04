@@ -68,9 +68,9 @@ pkgfactory mcp --stdio                                 # stdio MCPサーバー
 | テンプレート | 内容 |
 |---|---|
 | `minimum` | パッケージ本体、テスト、CI |
-| `agentic` | `minimum` ＋ Aqua、JET、ExplicitImports、Runic書式検査、doctest、CITATION.cff、Issue/PRテンプレート、Dependabot、TagBot、AIコーディングエージェント向けの `AGENTS.md`（ドキュメントサイトなし） |
+| `agentic` | `minimum` ＋ Aqua、JET、JETLS、ExplicitImports、Runic書式検査、doctest、CITATION.cff、Issue/PRテンプレート、Dependabot、TagBot、AIコーディングエージェント向けの `AGENTS.md`（ドキュメントサイトなし） |
 | `simple` | `minimum` ＋ Documenter、TagBot、Codecov |
-| `all-in-one` | 上記 ＋ Aqua、JET、ExplicitImports、Runic書式検査、CITATION.cff、Issue/PRテンプレート、Dependabot、ノートブック、`AGENTS.md` |
+| `all-in-one` | 上記 ＋ Aqua、JET、JETLS、ExplicitImports、Runic書式検査、CITATION.cff、Issue/PRテンプレート、Dependabot、ノートブック、`AGENTS.md` |
 
 `simple` と `all-in-one` では、作成時にDeploy keyと `DOCUMENTER_KEY` Secretを登録し、`gh-pages` ブランチとGitHub Pagesを設定します。
 どのテンプレートでも、リポジトリに `julia` と `juliapackagefactory` のトピックを付けます。
