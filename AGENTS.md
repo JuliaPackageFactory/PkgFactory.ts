@@ -82,6 +82,7 @@
 5. 全ファイルのtreeとコミットを作り、`main` を非強制で更新する。このコミットには `[skip ci]` を付ける。default branchが `main` でなければ変更する
 6. トピック `julia`、`juliapackagefactory` を設定する
 7. `simple` / `all-in-one` のみ: `gh-pages` ブランチ、Deploy key（書き込み可、タイトル `PkgFactory:<planId>`）、sealed boxで暗号化した `DOCUMENTER_KEY`、Pages（`gh-pages` の `/`）を設定する
+   GitHubが `gh-pages` の作成を受けてPagesを先に有効にしていると、Pagesの作成は409になる。このときはPagesの設定を読み、`gh-pages` の `/` を公開していれば続け、そうでなければ止まる
 8. 回復マーカー `.pkgfactory.json` の `state` を `complete` に更新する。このコミットでpush CIが1回起動する
 
 結果にはリポジトリのURLと、Pagesを設定した場合はそのURL（`pagesUrl`）を含めます。
@@ -248,7 +249,7 @@ GitHubの `staging` / `production` environmentには、Cloudflareの **Edit Clou
 
 `npm run check` は型検査、Nodeテスト、ビルド、workerdテストをまとめて実行します。
 
-Nodeテスト（`test/node/*.test.ts`）の対象: 説明文のエスケープと名前規則（`core`）、段階ごとの失敗・切断・他subject・既存リポジトリの拒否とプラン参照の再生成（`factory`）、プロフィールと組織オーナー判定（`github-context`）、ローカルWebとstdio MCP（`cli`）、Streamable HTTP（`mcp`）、セッションCookie・同意画面・戻り先・PKCE（`auth`）、jsdomでのブラウザー側の挙動（`web-workflow`、`web-interactions`）、Jev応答の検証（`template-suggestion`）、本番配備前の照合（`release`）、ローカルGitでの固定リポジトリ更新（`e2e-repositories`）。
+Nodeテスト（`test/node/*.test.ts`）の対象: 説明文のエスケープと名前規則（`core`）、段階ごとの失敗・切断・他subject・既存リポジトリの拒否、自動で有効になったPagesの受け入れ、プラン参照の再生成（`factory`）、プロフィールと組織オーナー判定（`github-context`）、ローカルWebとstdio MCP（`cli`）、Streamable HTTP（`mcp`）、セッションCookie・同意画面・戻り先・PKCE（`auth`）、jsdomでのブラウザー側の挙動（`web-workflow`、`web-interactions`）、Jev応答の検証（`template-suggestion`）、本番配備前の照合（`release`）、ローカルGitでの固定リポジトリ更新（`e2e-repositories`）。
 
 workerdテスト（`test/worker/*.test.ts`）の対象: テンプレート生成のNodeとの一致、鍵生成とsealed box、ルートとセッションCookie、OAuth PKCEとCSRF、切断後の停止、ネイティブfetchでのWeb/MCP認可と4テンプレートの作成（`runtime`）、ログインとアカウントのレート制限、`SESSION_KEY` の鍵長（`security`）。
 
