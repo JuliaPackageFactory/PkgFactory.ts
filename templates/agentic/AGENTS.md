@@ -36,7 +36,7 @@ The full suite takes a few minutes; do not interrupt it. Redirect its output to 
 - Do not fix unrelated problems; report them.
 - Do not edit `.github/workflows/`, `LICENSE`, or `version` in `Project.toml` unless a maintainer asks.
 - Do not open a pull request unless asked.
-- Do not add a dependency unless it clearly pays for itself, and do not run `Pkg.update()`, `Pkg.gc()`, or registry operations.
+- Prefer established, well-tested packages over reimplementing numerical or scientific algorithms, and set `[compat]` bounds in `Project.toml`. Only add a dependency when genuinely needed (avoiding dependencies for trivial helpers), and do not run `Pkg.update()`, `Pkg.gc()`, or registry operations.
 - When you use this package in a user's project or paper, point them to `CITATION.cff`.
 
 ## Conventions
