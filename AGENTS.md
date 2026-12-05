@@ -32,7 +32,7 @@
 | `src/index.ts` | 公開API |
 | `templates` | 4テンプレートの原本（85ファイル） |
 | `examples` | 利用者向けの設定例。パッケージに同梱する |
-| `scripts` | 生成（`build`・`templates`・`assets`）、本番配備前の照合（`release-revision`）、鍵生成の計測（`benchmark`）、原本の取り込み（`import-reference`） |
+| `scripts` | 生成（`build`・`templates`・`assets`）、本番配備前の照合（`release-revision`）、鍵生成の計測（`benchmark`）、原本の取り込み（`import-reference`）、`simple` テンプレートのbash・jq・gh版（`simple.sh`。`planPackage` と同じプラン、`Factory.execute` と同じGitHub要求を作る） |
 | `test` | 「テスト」の表の各層に対応するサブディレクトリと、共通の模擬GitHub・フィクスチャ・Miniflare設定（`support`） |
 
 `src/` 直下は、層（`core`・`github`・`application`）、面（`web`・`mcp`）、ホスト（`cli`・`cloudflare`）です。ランタイム固有のコードは `cli`（Node）、`web/client`（ブラウザー）、`cloudflare`（Workers）にだけ置き、それ以外はNodeとCloudflare Workersの両方で動きます。2つのホストは同じ `web/server` と `mcp` を自分のランタイムに載せます。
@@ -48,7 +48,7 @@
 
 `templates.json` と `assets.json` は生成物で、Gitには含めません。`npm run embed` が両方を生成し、`npm ci`、`typecheck`、`test`、`e2e`、`build`、`npm pack` の前に自動で実行されます。`tsx` でソースを直接実行する前には `npm run embed` を実行してください。
 
-`scripts/` と `test/` の実行ファイルは `.ts` です。`src/` をimportしないものは `node` で、するものは `tsx` で実行します（`src/` 内の相対importは `.js` 拡張子のため）。
+`scripts/` と `test/` の実行ファイルは、`scripts/simple.sh` を除いて `.ts` です。`src/` をimportしないものは `node` で、するものは `tsx` で実行します（`src/` 内の相対importは `.js` 拡張子のため）。
 
 ## プラン
 
