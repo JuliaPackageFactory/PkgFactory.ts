@@ -33,8 +33,11 @@ for (const template of templates) test(`render and parse ${template}`, async () 
   }
   assert.ok(plan.files['src/Example.jl']);
   assert.deepEqual(TOML.parse(plan.files['Project.toml']).authors, plan.spec.authors);
-  if (hasDocumentation(template)) assert.match(plan.files['docs/make.jl'], /\\\$x/);
-  else assert.equal(Object.keys(plan.files).some(path => path.startsWith('docs/')), false);
+  if (hasDocumentation(template)) {
+    assert.match(plan.files['docs/make.jl'], /\\\$x/);
+    // Without repo, Documenter links to whatever Git remote builds the docs.
+    assert.match(plan.files['docs/make.jl'], /^ {4}repo = Remotes\.GitHub\("JuliaPackageFactory", "Example\.jl"\),$/m);
+  } else assert.equal(Object.keys(plan.files).some(path => path.startsWith('docs/')), false);
   if (template === 'agentic' || template === 'all-in-one') {
     for (const path of ['AGENTS.md', 'CITATION.cff', 'test/src/Example.jl', 'test/quality/runic.jl', 'test/quality/doctest.jl', 'test/quality/aqua.jl', 'test/quality/jet.jl', 'test/quality/explicit_imports.jl', '.github/ISSUE_TEMPLATE/bug_report.yml', '.github/workflows/Aqua.yml', '.github/workflows/JET.yml', '.github/workflows/TagBot.yml']) assert.ok(plan.files[path], path);
     assert.match(plan.files['AGENTS.md'], /-m Runic --inplace src test/);

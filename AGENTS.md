@@ -243,7 +243,7 @@ GitHubの `staging` / `production` environmentには、Cloudflareの **Edit Clou
 | Nodeテスト | `npm test` | `test/node` | なし。GitHubは模擬サーバー（`test/support/fake-github.ts`）。鍵形式の検証に `ssh-keygen` が必要 |
 | workerdテスト | `npm run test:worker` | `test/worker` | なし。Miniflare上でWorker全体を実行する（`test/support/miniflare.ts`） |
 | tarball検証 | `node test/tarball/pack-smoke.ts` | `test/tarball` | なし。`npm pack` の成果物をインストールしてCLI・stdio MCP・ローカルWebを起動する |
-| 生成パッケージのJulia実行 | CI `generated-julia` ジョブ | `test/julia` | なし。4テンプレートで `Pkg.test` を行い、`simple` と `all-in-one` ではdocsビルドで説明文が実行されないことを確認する |
+| 生成パッケージのJulia実行 | CI `generated-julia` ジョブ | `test/julia` | なし。4テンプレートで `Pkg.test` を行い、`simple` と `all-in-one` ではdocsビルドで説明文が実行されないことと、リポジトリへのリンクが生成先を指すことを確認する |
 | 固定リポジトリE2E | `npm run e2e:templates` | `test/e2e` | 既存4リポジトリへの差分commit/push |
 | 作成の受入 | `npm run e2e`、`npm run e2e:staging` | `test/e2e` | 1回の実行で新規リポジトリ1件まで |
 

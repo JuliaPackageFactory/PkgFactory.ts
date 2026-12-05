@@ -12,6 +12,7 @@ makedocs(;
     checkdocs = :public,
     modules = [{{{PKG}}}],
     authors = "{{{LICENSOR}}}",
+    repo = Remotes.GitHub("{{{OWNER}}}", "{{{PKG}}}.jl"),
     sitename = "{{{PKG}}}.jl",
     format = Documenter.HTML(;
         prettyurls = get(ENV, "CI", "false") == "true",

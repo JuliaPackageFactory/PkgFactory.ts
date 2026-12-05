@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { descriptionPayload } from '../support/description-payload.ts';
-const files = await readdir(process.argv[2], {recursive: true});
+const root = process.argv[2];
+const files = await readdir(root, {recursive: true});
 assert(!files.some(path => path.split(/[/\\]/).at(-1) === 'description-executed'), 'User description was executed by Documenter');
-const html = await readFile(join(process.argv[2], 'docs/build/index.html'), 'utf8');
+const html = await readFile(join(root, 'docs/build/index.html'), 'utf8');
 const block = html.match(/<p class="pkgfactory-description">([\s\S]*?)<\/p>/)?.[1];
 assert(block, 'Rendered description paragraph is missing');
 // Compare all displayed text, not just a few substrings. Decode exactly once,
@@ -20,4 +21,10 @@ assert(!html.includes('<script>alert(1)</script>'), 'User HTML must remain inert
 const article = html.match(/<article\b(?=[^>]*\bid="documenter-page")[^>]*>([\s\S]*?)<\/article>/)?.[1];
 assert(article, 'Documenter article is missing');
 assert(!/<a\b[^>]*\bhref\s*=\s*["']\s*javascript:/i.test(article), 'Description must not create javascript links');
-console.log('Documenter rendered the adversarial description without executing it.');
+// docs/make.jl names the repository, so the link does not depend on the Git
+// remote of the checkout that builds the docs (a fork, or PkgFactory.ts here).
+const name = (await readFile(join(root, 'Project.toml'), 'utf8')).match(/^name = "(\w+)"$/m)?.[1];
+assert(name, 'Package name is missing from Project.toml');
+assert(html.includes(`<a class="docs-navbar-link" href="https://github.com/JuliaPackageFactory/${name}.jl" title="View the repository on GitHub">`),
+  'Documenter must link to the generated repository');
+console.log('Documenter rendered the adversarial description without executing it and linked to the generated repository.');
