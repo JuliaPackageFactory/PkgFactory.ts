@@ -22,4 +22,4 @@ jobs:
       - name: Instantiate test environment
         run: julia --project=test --startup-file=no -e 'using Pkg; Pkg.instantiate()'
       - name: Run Aqua
-        run: julia --project=test --startup-file=no --color=yes test/aqua.jl
+        run: julia --project=test --startup-file=no --color=yes test/quality/aqua.jl
