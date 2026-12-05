@@ -63,6 +63,22 @@ for (const stage of ['repository', 'initialize', 'tree', 'commit', 'files', 'top
   assert.ok(matches[stage](remote.calls.at(-1)!.method, remote.calls.at(-1)!.path), 'The lost request is the last one sent');
   assert.ok(!JSON.stringify(remote.calls).includes(credentials.token));
 });
+test('Pages that GitHub enabled from gh-pages on its own are accepted after a 409', async () => {
+  const {factory, remote} = fixture(); const plan = await factory.preview(input());
+  remote.autoPages = {build_type: 'legacy', source: {branch: 'gh-pages', path: '/'}};
+  const result = await factory.execute(plan, credentials);
+  assert.equal(result.state, 'complete'); assert.equal(result.pagesUrl, 'https://tester.github.io/Test.jl/');
+  const pages = remote.calls.filter(c => c.path.endsWith('/pages')).map(c => c.method);
+  assert.deepEqual(pages, ['POST', 'GET']);
+  assert.equal(JSON.parse(remote.files['.pkgfactory.json']).state, 'complete');
+});
+test('a 409 for Pages that publish another source stops at the pages step', async () => {
+  const {factory, remote} = fixture(); const plan = await factory.preview(input());
+  remote.autoPages = {build_type: 'legacy', source: {branch: 'main', path: '/docs'}};
+  await assert.rejects(factory.execute(plan, credentials), /stopped at the "pages" step. GitHub request failed \(409\)\./);
+  assert.deepEqual(remote.calls.at(-1), {method: 'GET', path: '/repos/tester/TestPackage.jl/pages', body: null});
+  assert.equal(remote.calls.some(c => c.method === 'PUT' && c.path.endsWith('/contents/.pkgfactory.json')), false);
+});
 test('a GitHub error names the failing step and status without retrying', async () => {
   const {factory, remote} = fixture(); const plan = await factory.preview(input('minimum'));
   remote.before = (method, path) => {if (method === 'PUT' && path.endsWith('/topics')) throw new Error('Topic update failed');};

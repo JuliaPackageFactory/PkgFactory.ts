@@ -119,7 +119,15 @@ export class Factory {
         await write('deploy-key', 'POST', `${root}/keys`, {title: `PkgFactory:${plan.id}`, key: key.publicKey, read_only: false});
         const repoKey = await write('documenter-secret', 'GET', `${root}/actions/secrets/public-key`);
         await write('documenter-secret', 'PUT', `${root}/actions/secrets/DOCUMENTER_KEY`, {key_id: repoKey.key_id, encrypted_value: sealSecret(key.secret, unbase64(repoKey.key))});
-        const pages = await write('pages', 'POST', `${root}/pages`, {source: {branch: 'gh-pages', path: '/'}});
+        // GitHub may enable Pages on its own once gh-pages exists and then answers
+        // 409. That answer is definite, so read the site and accept it only if it
+        // already publishes gh-pages at /.
+        const pages = await write('pages', 'POST', `${root}/pages`, {source: {branch: 'gh-pages', path: '/'}}).catch(async error => {
+          if (!(error instanceof GitHubError) || error.status !== 409) throw error;
+          const site = await github.request('GET', `${root}/pages`, undefined, true);
+          if (site?.source?.branch !== 'gh-pages' || site?.source?.path !== '/') throw error;
+          return site;
+        });
         if (typeof pages?.html_url === 'string') pagesUrl = pages.html_url;
       }
       // The completion commit marks the repository as fully configured and starts push CI once.

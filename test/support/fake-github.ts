@@ -8,6 +8,8 @@ export class FakeGitHub {
   trees: Record<string, Record<string, string>> = {};
   commits: Record<string, string> = {};
   keys: any[] = []; secret: any = null; pages: any = null;
+  /** Pages settings that GitHub applies on its own when gh-pages is created. */
+  autoPages?: any;
   before?: (method: string, path: string) => void;
   after?: (method: string, path: string) => void;
   fetch: typeof fetch = async (input, init) => {
@@ -39,6 +41,7 @@ export class FakeGitHub {
     if (suffix === '/git/refs' || suffix.startsWith('/git/refs/heads/')) {
       const branch = body.ref?.replace('refs/heads/', '') ?? suffix.slice(16);
       this.refs[branch] = body.sha;
+      if (branch === 'gh-pages' && this.autoPages) this.pages = {...this.autoPages, html_url: 'https://tester.github.io/Test.jl/'};
       if (branch === 'main') this.files = structuredClone(this.trees[this.commits[body.sha]] ?? this.files);
       return respond({ref: `refs/heads/${branch}`, object: {sha: body.sha}});
     }
@@ -46,7 +49,10 @@ export class FakeGitHub {
     if (suffix.startsWith('/keys/')) {this.keys = this.keys.filter(k => k.id !== Number(suffix.split('/').pop())); return respond(null, 204);}
     if (suffix === '/actions/secrets/public-key') return respond({key_id: '1', key: base64(cryptoBoxKeyPair().publicKey)});
     if (suffix === '/actions/secrets/DOCUMENTER_KEY') {if (method === 'PUT') {this.secret = {name: 'DOCUMENTER_KEY'}; return respond(null, 204);} return this.secret ? respond(this.secret) : respond({}, 404);}
-    if (suffix === '/pages') {if (method === 'POST') this.pages = {...body, html_url: 'https://tester.github.io/Test.jl/'}; return this.pages ? respond(this.pages) : respond({}, 404);}
+    if (suffix === '/pages') {
+      if (method === 'POST') {if (this.pages) return respond({message: 'GitHub Pages is already enabled.'}, 409); this.pages = {...body, html_url: 'https://tester.github.io/Test.jl/'}; return respond(this.pages, 201);}
+      return this.pages ? respond(this.pages) : respond({}, 404);
+    }
     throw new Error(`Unimplemented fake endpoint ${method} ${suffix}`);
   };
 }
