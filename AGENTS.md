@@ -32,7 +32,7 @@
 | `src/index.ts` | 公開API |
 | `templates` | 4テンプレートの原本（85ファイル） |
 | `examples` | 利用者向けの設定例。パッケージに同梱する |
-| `scripts` | 生成（`build`・`templates`・`assets`）、本番配備前の照合（`release-revision`）、鍵生成の計測（`benchmark`）、原本の取り込み（`import-reference`）、`simple` テンプレートのbash・jq・gh版（`simple.sh`。`planPackage` と同じプラン、`Factory.execute` と同じGitHub要求を作る） |
+| `scripts` | 生成（`build`・`templates`・`assets`）、本番配備前の照合（`release-revision`）、鍵生成の計測（`benchmark`）、原本の取り込み（`import-reference`）、`simple` テンプレートのbash・jq・gh版（`simple.sh`。描画は [mo](https://github.com/tests-always-included/mo) 3.1.0。`planPackage` と同じプラン、`Factory.execute` と同じGitHub要求を作る） |
 | `test` | 「テスト」の表の各層に対応するサブディレクトリと、共通の模擬GitHub・フィクスチャ・Miniflare設定（`support`） |
 
 `src/` 直下は、層（`core`・`github`・`application`）、面（`web`・`mcp`）、ホスト（`cli`・`cloudflare`）です。ランタイム固有のコードは `cli`（Node）、`web/client`（ブラウザー）、`cloudflare`（Workers）にだけ置き、それ以外はNodeとCloudflare Workersの両方で動きます。2つのホストは同じ `web/server` と `mcp` を自分のランタイムに載せます。

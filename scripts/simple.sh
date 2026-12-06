@@ -12,13 +12,14 @@
 #
 # A plan from `pkgfactory preview` or from this script is regenerated and must
 # match exactly before it is used. Templates come from ../templates/simple next
-# to this script, --templates DIR, or the main branch on GitHub.
-# Requires bash, jq and coreutils; create also needs gh (scopes repo, workflow)
-# and ssh-keygen.
+# to this script, --templates DIR, or the main branch on GitHub. Mustache is mo
+# 3.1.0: $MO, mo on PATH, or a download checked against its SHA-256.
+# Requires bash, jq and coreutils (curl without mo); create also needs gh
+# (scopes repo, workflow) and ssh-keygen.
 set -euo pipefail
 umask 077
 
-usage() { sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; }
 die() { printf 'PkgFactory: %s\n' "$*" >&2; exit 1; }
 
 command=${1-}; [[ $# -gt 0 ]] && shift
@@ -144,30 +145,30 @@ jq --arg uuid "$uuid" --arg created "$created" '
      LICENSOR: $licensor, YEAR: $created[0:4],
      # Julia string literal: JSON escapes, and \$ against interpolation.
      LICENSOR_JL: ($licensor | tojson | .[1:-1] | gsub("\\$"; "\\$"))}' "$tmp/spec.json" > "$tmp/context.json"
-for key in PKG REPO OWNER DESCR DOC_DESCR UUID AUTHORS LICENSOR LICENSOR_JL YEAR; do
-  value=$(jq -j --arg key "$key" '.[$key]' "$tmp/context.json"; printf x)  # keep trailing newlines
-  printf -v "V_$key" '%s' "${value%x}"
+field() { jq -j --arg key "$1" '.[$key]' "$tmp/context.json"; printf x; }  # x keeps trailing newlines
+context=()  # NAME=value for mo. LICENSOR depends on the file.
+for key in PKG REPO OWNER DESCR DOC_DESCR UUID AUTHORS YEAR; do
+  value=$(field "$key"); context+=("$key=${value%x}")
 done
+licensor=$(field LICENSOR); licensor=${licensor%x}
+licensor_jl=$(field LICENSOR_JL); licensor_jl=${licensor_jl%x}
 
 # ---------------------------------------------------------------------------
-# Rendering. The templates use only {{{NAME}}} (Mustache without escaping), so
-# one left-to-right pass replaces each tag; inserted values are never scanned
-# again. Any other Mustache tag stops the script instead of rendering wrongly.
+# Rendering with mo (https://github.com/tests-always-included/mo), a Mustache
+# implementation in bash. It runs with only PATH and the template context, so
+# exported variables or functions of the caller cannot reach a template.
 # ---------------------------------------------------------------------------
-render() { # template path-in-repository
-  local rest out='' chunk tag value
-  rest=$(cat "$1"; printf x); rest=${rest%x}
-  while [[ $rest == *'{{{'* ]]; do
-    chunk=${rest%%'{{{'*}; rest=${rest#*'{{{'}
-    [[ $chunk != *'{{'* && $rest == *'}}}'* ]] || die "Unsupported Mustache tag in $1"
-    tag=${rest%%'}}}'*}; rest=${rest#*'}}}'}
-    if [[ ! $tag =~ ^[A-Z_]+$ ]] || ! declare -p "V_$tag" >/dev/null 2>&1; then die "Unknown tag {{{$tag}}} in $1"; fi
-    if [[ $tag == LICENSOR && $2 == *.jl ]]; then value=$V_LICENSOR_JL; else value=V_$tag; value=${!value}; fi
-    out+=$chunk$value
-  done
-  [[ $rest != *'{{'* ]] || die "Unsupported Mustache tag in $1"
-  printf '%s' "$out$rest"
-}
+mo_version=3.1.0
+mo_sha256=2ced83493e63194f5ffc84fa82817c6c664b635e46de06d66d56bcacc019cda5
+mo=${MO-}
+if [[ -z $mo ]] && command -v mo >/dev/null && [[ $(mo --help | tail -n 1) == "MO_VERSION=$mo_version" ]]; then
+  mo=$(command -v mo)
+elif [[ -z $mo ]]; then
+  command -v curl >/dev/null || die "Install mo $mo_version, set MO, or install curl to download it"
+  curl -fsSL -o "$tmp/mo" "https://raw.githubusercontent.com/tests-always-included/mo/$mo_version/mo"
+  [[ $(sha256 < "$tmp/mo") == "$mo_sha256" ]] || die "The downloaded mo $mo_version does not match its SHA-256"
+  mo=$tmp/mo
+fi
 
 if [[ -z $templates ]]; then
   templates=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../templates/simple
@@ -189,16 +190,14 @@ files=$tmp/files
 for path in "${paths[@]}"; do
   target=${path/#src\/PKG.jl/src/$name.jl}
   mkdir -p "$files/$(dirname "$target")"
-  if [[ $path == */CI.yml ]]; then
-    # {{=<< >>=}} switches delimiters so GitHub's ${{ }} stays literal; the
-    # rest of the file has no tags.
-    [[ $(head -n 1 "$templates/$path") == '{{=<< >>=}}' ]] || die "Unexpected $path"
-    tail -n +2 "$templates/$path" > "$files/$target"
-    if grep -Eq '<<[{&]|<<[A-Z_]+>>' "$files/$target"; then die "Unsupported tag in $path"; fi
-  elif [[ $path == *.yml ]]; then
+  # As planPackage: workflows other than CI.yml are copied as they are, and
+  # .jl files get the authors as the inside of a Julia string literal.
+  if [[ $path == *.yml && $path != */CI.yml ]]; then
     cp "$templates/$path" "$files/$target"
   else
-    render "$templates/$path" "$target" > "$files/$target"
+    if [[ $target == *.jl ]]; then value=$licensor_jl; else value=$licensor; fi
+    env -i PATH="$PATH" "${context[@]}" LICENSOR="$value" bash "$mo" --fail-not-set -- "$templates/$path" > "$files/$target" \
+      || die "mo could not render $path"
   fi
   # --rawfile, not -R: jq 1.7 breaks UTF-8 characters across 4 KiB in -R input.
   jq -n --arg path "$target" --rawfile value "$files/$target" '{key: $path, value: $value}'
