@@ -58,7 +58,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-oauth-provider": "1.4.0",
-    "@cloudflare/workers-types": "5.20261129.1",
+    "@cloudflare/workers-types": "5.20261203.1",
     "@iarna/toml": "2.2.5",
     "@types/mustache": "4.2.6",
     "@types/node": "26.6.11",
@@ -68,7 +68,7 @@
     "miniflare": "5.20260926.1-alpha",
     "tsx": "4.23.15",
     "typescript": "7.0.2",
-    "wrangler": "4.169.1",
+    "wrangler": "4.171.0",
     "yaml": "2.9.1"
   },
   "allowScripts": {
