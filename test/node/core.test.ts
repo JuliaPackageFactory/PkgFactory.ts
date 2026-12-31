@@ -30,6 +30,8 @@ for (const template of templates) test(`render and parse ${template}`, async () 
     if (path.endsWith('.yml') || path.endsWith('.cff')) YAML.parse(value);
     if (path.endsWith('.ipynb') || path.endsWith('.json')) JSON.parse(value);
     assert.doesNotMatch(value, /\{\{\{\w+\}\}\}/);
+    // Generated workflows hand secrets to actions, so each one is pinned to a commit.
+    if (path.startsWith('.github/workflows/')) for (const [, action] of value.matchAll(/^\s*-?\s*uses:\s*(\S+)/gm)) assert.match(action, /^[\w.-]+\/[\w./-]+@[0-9a-f]{40}$/, `${path}: ${action}`);
   }
   assert.ok(plan.files['src/Example.jl']);
   assert.deepEqual(TOML.parse(plan.files['Project.toml']).authors, plan.spec.authors);
