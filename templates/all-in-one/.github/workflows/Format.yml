@@ -16,14 +16,14 @@ jobs:
       issues: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: fredrikekre/runic-action@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: fredrikekre/runic-action@b4dbd650db5cc684baae27fea45d22daf41693c2 # v1.5.0
         with:
           version: '1'
           format_files: true
         # Fail on next step instead
         continue-on-error: ${{ github.event_name == 'pull_request' }}
-      - uses: reviewdog/action-suggester@v1
+      - uses: reviewdog/action-suggester@fd22a83b1ebc13fd8aee5d57b06793fce6f20fb9 # v1.27.1
         if: github.event_name == 'pull_request'
         with:
           tool_name: Runic
